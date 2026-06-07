@@ -1,0 +1,2209 @@
+<!DOCTYPE html>
+<html lang="fr" class="h-full bg-slate-50">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CK-STARLAB - Console de Gestion</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                            700: '#0369a1',
+                            900: '#0c4a6e',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom scrollbar to look sleek */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        .active-nav {
+            background-color: #1e293b;
+            border-left: 4px solid #0ea5e9;
+            color: #f8fafc;
+        }
+    </style>
+</head>
+<body class="h-full font-sans antialiased text-slate-800">
+
+<!-- Toast Notification System container -->
+<div id="toast-container" class="fixed top-5 right-5 z-[100] flex flex-col gap-3"></div>
+
+<!-- Mobile menu toggle button -->
+<div class="lg:hidden fixed bottom-4 right-4 z-50">
+    <button id="mobileMenuBtn" class="bg-brand-600 hover:bg-brand-700 text-white p-4 rounded-full shadow-2xl focus:outline-none transition-transform active:scale-95">
+        <i class="fa-solid fa-bars text-xl"></i>
+    </button>
+</div>
+
+<div class="min-h-screen flex flex-col lg:flex-row">
+
+    <!-- Sidebar Navigation -->
+    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-40 w-72 h-screen bg-slate-950 text-slate-300 flex flex-col justify-between transition-transform duration-300 -translate-x-full lg:translate-x-0 border-r border-slate-900 shadow-xl">
+        <div class="p-6">
+            <!-- Brand Logo Header -->
+            <div class="flex items-center gap-3 mb-8">
+                <div class="h-10 w-10 bg-brand-500 rounded-xl flex items-center justify-center text-white shadow-lg shadow-brand-500/30">
+                    <i class="fa-solid fa-rocket text-lg"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl font-extrabold text-white tracking-wider">CK-STARLAB</h1>
+                    <span class="text-xs text-slate-400 font-semibold uppercase tracking-widest">Innovation Hub</span>
+                </div>
+            </div>
+
+            <!-- Nav Items -->
+            <nav class="space-y-1.5">
+                <button onclick="switchTab('dashboard')" class="nav-item w-full flex items-center gap-3.5 px-4 py-3 rounded-lg text-sm font-medium hover:bg-slate-900 hover:text-white transition-all active-nav">
+                    <i class="fa-solid fa-chart-pie w-5 text-center text-brand-500"></i>
+                    Tableau de bord
+                </button>
+                <button onclick="switchTab('students')" class="nav-item w-full flex items-center gap-3.5 px-4 py-3 rounded-lg text-sm font-medium hover:bg-slate-900 hover:text-white transition-all text-slate-400">
+                    <i class="fa-solid fa-user-graduate w-5 text-center"></i>
+                    Étudiants
+                </button>
+                <button onclick="switchTab('courses')" class="nav-item w-full flex items-center gap-3.5 px-4 py-3 rounded-lg text-sm font-medium hover:bg-slate-900 hover:text-white transition-all text-slate-400">
+                    <i class="fa-solid fa-book-open w-5 text-center"></i>
+                    Formations
+                </button>
+                <button onclick="switchTab('employees')" class="nav-item w-full flex items-center gap-3.5 px-4 py-3 rounded-lg text-sm font-medium hover:bg-slate-900 hover:text-white transition-all text-slate-400">
+                    <i class="fa-solid fa-users w-5 text-center"></i>
+                    Employés
+                </button>
+                <button onclick="switchTab('projects')" class="nav-item w-full flex items-center gap-3.5 px-4 py-3 rounded-lg text-sm font-medium hover:bg-slate-900 hover:text-white transition-all text-slate-400">
+                    <i class="fa-solid fa-diagram-project w-5 text-center"></i>
+                    Projets
+                </button>
+                <button onclick="switchTab('accounting')" class="nav-item w-full flex items-center gap-3.5 px-4 py-3 rounded-lg text-sm font-medium hover:bg-slate-900 hover:text-white transition-all text-slate-400">
+                    <i class="fa-solid fa-wallet w-5 text-center"></i>
+                    Comptabilité
+                </button>
+                <button onclick="switchTab('support')" class="nav-item w-full flex items-center gap-3.5 px-4 py-3 rounded-lg text-sm font-medium hover:bg-slate-900 hover:text-white transition-all text-slate-400">
+                    <i class="fa-solid fa-headset w-5 text-center"></i>
+                    Support & Tickets
+                </button>
+                <button onclick="switchTab('settings')" class="nav-item w-full flex items-center gap-3.5 px-4 py-3 rounded-lg text-sm font-medium hover:bg-slate-900 hover:text-white transition-all text-slate-400">
+                    <i class="fa-solid fa-sliders w-5 text-center"></i>
+                    Paramètres
+                </button>
+            </nav>
+        </div>
+
+        <!-- Sidebar footer status & Admin Controls -->
+        <div class="p-6 border-t border-slate-900 bg-slate-950/50 space-y-4">
+            <div class="flex items-center gap-3">
+                <div class="relative">
+                    <img id="admin-sidebar-avatar" class="h-10 w-10 rounded-full object-cover border border-slate-700 transition-all" src="https://placehold.co/100x100/1e293b/cbd5e1?text=V" alt="Profile">
+                    <span id="admin-sidebar-indicator" class="absolute bottom-0 right-0 block h-2.5 w-2.5 rounded-full bg-slate-500 ring-2 ring-slate-950 transition-all"></span>
+                </div>
+                <div class="min-w-0 flex-1">
+                    <h4 id="admin-sidebar-name" class="text-xs font-semibold text-white truncate">Invité</h4>
+                    <span id="admin-sidebar-status" class="text-[10px] text-slate-400 font-medium block truncate">Mode consultation</span>
+                </div>
+            </div>
+            
+            <!-- Administrator Mode Button -->
+            <button id="adminToggleButton" onclick="promptAdminLogin()" class="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-xl text-xs font-bold transition-all border duration-200">
+                <!-- Content injected dynamically via JS -->
+            </button>
+        </div>
+    </aside>
+
+    <!-- Main Content Panel -->
+    <main class="flex-1 min-w-0 flex flex-col min-h-screen">
+
+        <!-- Header / Toolbar -->
+        <header class="bg-white border-b border-slate-100 px-6 py-4 flex items-center justify-between sticky top-0 z-30 shadow-sm">
+            <div class="flex items-center gap-3">
+                <!-- Mobile burger toggler inside header -->
+                <button id="sidebarToggleBtn" class="lg:hidden text-slate-600 hover:text-slate-900 focus:outline-none">
+                    <i class="fa-solid fa-bars-staggered text-xl"></i>
+                </button>
+                <h2 id="currentPageTitle" class="text-xl lg:text-2xl font-bold text-slate-900 tracking-tight">Tableau de bord</h2>
+            </div>
+
+            <!-- Quick stats and action pill -->
+            <div class="flex items-center gap-3 sm:gap-4">
+                <!-- Admin Header Status Badge -->
+                <button id="adminHeaderBadge" onclick="promptAdminLogin()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border transition-all active:scale-95">
+                    <!-- Content injected via JS -->
+                </button>
+
+                <span class="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+                    <span class="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                    Système En ligne
+                </span>
+                
+                <button onclick="requireAdmin(() => { switchTab('projects'); toggleModal('projectModal', true); })" class="inline-flex items-center gap-2 bg-brand-600 hover:bg-brand-700 text-white font-semibold text-sm px-4 py-2 rounded-lg shadow-sm shadow-brand-500/20 transition-all active:scale-95">
+                    <i class="fa-solid fa-plus text-xs"></i>
+                    <span class="hidden sm:inline">Nouveau Projet</span>
+                    <span class="sm:hidden">Projet</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Dynamic Content Body Container -->
+        <div id="content-area" class="flex-1 p-6 space-y-8 max-w-[1600px] mx-full w-full">
+
+            <!-- TAB 1: DASHBOARD -->
+            <section id="tab-dashboard" class="tab-panel space-y-6">
+                <!-- Stat Cards -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <!-- Stat Card: Students -->
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex items-center justify-between relative overflow-hidden group hover:shadow-md transition-all">
+                        <div class="space-y-2">
+                            <span class="text-sm font-semibold text-slate-500">Total Étudiants</span>
+                            <p id="stat-students-count" class="text-3xl font-extrabold text-slate-900">0</p>
+                            <span class="text-xs text-emerald-600 font-medium flex items-center gap-1">
+                                <i class="fa-solid fa-arrow-trend-up"></i> +12% ce mois
+                            </span>
+                        </div>
+                        <div class="h-12 w-12 bg-sky-50 text-sky-600 rounded-xl flex items-center justify-center text-xl group-hover:scale-110 transition-transform">
+                            <i class="fa-solid fa-user-graduate"></i>
+                        </div>
+                        <div class="absolute bottom-0 left-0 right-0 h-1 bg-sky-500"></div>
+                    </div>
+
+                    <!-- Stat Card: Employees -->
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex items-center justify-between relative overflow-hidden group hover:shadow-md transition-all">
+                        <div class="space-y-2">
+                            <span class="text-sm font-semibold text-slate-500">Employés Actifs</span>
+                            <p id="stat-employees-count" class="text-3xl font-extrabold text-slate-900">0</p>
+                            <span class="text-xs text-slate-400 font-medium flex items-center gap-1">
+                                Encadrement & Admin
+                            </span>
+                        </div>
+                        <div class="h-12 w-12 bg-emerald-50 text-emerald-600 rounded-xl flex items-center justify-center text-xl group-hover:scale-110 transition-transform">
+                            <i class="fa-solid fa-users"></i>
+                        </div>
+                        <div class="absolute bottom-0 left-0 right-0 h-1 bg-emerald-500"></div>
+                    </div>
+
+                    <!-- Stat Card: Projects -->
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex items-center justify-between relative overflow-hidden group hover:shadow-md transition-all">
+                        <div class="space-y-2">
+                            <span class="text-sm font-semibold text-slate-500">Projets en Cours</span>
+                            <p id="stat-projects-count" class="text-3xl font-extrabold text-slate-900">0</p>
+                            <span class="text-xs text-amber-600 font-medium flex items-center gap-1">
+                                <i class="fa-solid fa-clock"></i> En développement
+                            </span>
+                        </div>
+                        <div class="h-12 w-12 bg-purple-50 text-purple-600 rounded-xl flex items-center justify-center text-xl group-hover:scale-110 transition-transform">
+                            <i class="fa-solid fa-diagram-project"></i>
+                        </div>
+                        <div class="absolute bottom-0 left-0 right-0 h-1 bg-purple-500"></div>
+                    </div>
+
+                    <!-- Stat Card: Revenue -->
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex items-center justify-between relative overflow-hidden group hover:shadow-md transition-all">
+                        <div class="space-y-2">
+                            <span class="text-sm font-semibold text-slate-500">Solde Trésorerie</span>
+                            <p id="stat-balance" class="text-3xl font-extrabold text-slate-900">$0</p>
+                            <span id="stat-transactions-count" class="text-xs text-slate-400 font-medium">
+                                0 transactions enregistrées
+                            </span>
+                        </div>
+                        <div class="h-12 w-12 bg-indigo-50 text-indigo-600 rounded-xl flex items-center justify-center text-xl group-hover:scale-110 transition-transform">
+                            <i class="fa-solid fa-wallet"></i>
+                        </div>
+                        <div class="absolute bottom-0 left-0 right-0 h-1 bg-indigo-500"></div>
+                    </div>
+                </div>
+
+                <!-- Graphs and Overview Row -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- Chart widget -->
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 lg:col-span-2 space-y-4">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h3 class="text-lg font-bold text-slate-900">Suivi d'Activité</h3>
+                                <p class="text-xs text-slate-400">Croissance mensuelle des inscriptions et flux de trésorerie</p>
+                            </div>
+                            <span class="px-3 py-1 rounded-full text-xs font-semibold bg-brand-50 text-brand-600">Données Annuelles</span>
+                        </div>
+                        <div class="relative h-72">
+                            <canvas id="analyticsChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Quick Activity panel -->
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex flex-col justify-between">
+                        <div>
+                            <h3 class="text-lg font-bold text-slate-900 mb-1">Dernières Activités</h3>
+                            <p class="text-xs text-slate-400 mb-4">Flux d'événements du hub d'innovation</p>
+                            
+                            <div class="space-y-4 max-h-[220px] overflow-y-auto pr-1">
+                                <div class="flex items-start gap-3 text-sm">
+                                    <span class="h-2 w-2 rounded-full bg-blue-500 mt-1.5 shrink-0"></span>
+                                    <div>
+                                        <p class="font-semibold text-slate-800">Nouvel étudiant inscrit</p>
+                                        <span class="text-xs text-slate-400">Il y a 10 min - Administration</span>
+                                    </div>
+                                </div>
+                                <div class="flex items-start gap-3 text-sm">
+                                    <span class="h-2 w-2 rounded-full bg-emerald-500 mt-1.5 shrink-0"></span>
+                                    <div>
+                                        <p class="font-semibold text-slate-800">Paiement enregistré</p>
+                                        <span class="text-xs text-slate-400">Il y a 2h - Comptabilité</span>
+                                    </div>
+                                </div>
+                                <div class="flex items-start gap-3 text-sm">
+                                    <span class="h-2 w-2 rounded-full bg-purple-500 mt-1.5 shrink-0"></span>
+                                    <div>
+                                        <p class="font-semibold text-slate-800">Projet Smart-City mis à jour</p>
+                                        <span class="text-xs text-slate-400">Il y a 1 jour - Equipe Lab</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="pt-4 border-t border-slate-100">
+                            <button onclick="switchTab('support')" class="w-full text-center text-xs font-bold text-brand-600 hover:text-brand-700 hover:underline">
+                                Voir tous les tickets d'assistance <i class="fa-solid fa-arrow-right ml-1"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Showcase section : Info banner -->
+                <div class="bg-gradient-to-r from-brand-900 to-slate-900 text-white rounded-3xl p-8 relative overflow-hidden shadow-lg">
+                    <div class="relative z-10 max-w-xl space-y-4">
+                        <span class="bg-brand-500 text-white text-[10px] font-extrabold uppercase px-3 py-1 rounded-full tracking-widest">CK-STARLAB NEWS</span>
+                        <h2 class="text-2xl md:text-3xl font-extrabold tracking-tight">Innover, Apprendre, Concrétiser !</h2>
+                        <p class="text-slate-300 text-sm leading-relaxed">
+                            Bienvenue sur votre espace d'administration intégré. Gérez le parcours de formation de vos étudiants, attribuez des projets innovants à vos équipes, pilotez la comptabilité du laboratoire en temps réel et gardez une trace transparente de toutes vos activités !
+                        </p>
+                    </div>
+                    <div class="absolute -right-10 -bottom-10 opacity-10 text-9xl">
+                        <i class="fa-solid fa-rocket"></i>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 2: STUDENTS -->
+            <section id="tab-students" class="tab-panel hidden space-y-6">
+                <!-- Search and Action bar -->
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-4 rounded-xl border border-slate-100 shadow-sm">
+                    <div class="relative flex-1 max-w-md">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                        <input id="studentSearch" type="text" placeholder="Rechercher un étudiant, e-mail ou formation..." class="w-full pl-10 pr-4 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 text-sm">
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <select id="studentStatusFilter" class="px-3 py-2 border border-slate-200 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
+                            <option value="all">Tous les statuts de paiement</option>
+                            <option value="Payé">Payé</option>
+                            <option value="Non payé">Non payé</option>
+                        </select>
+                        <button onclick="requireAdmin(() => toggleModal('studentModal', true))" class="admin-restricted-btn bg-brand-600 hover:bg-brand-700 text-white px-4 py-2 rounded-lg text-sm font-semibold shadow-sm transition-all active:scale-95 flex items-center gap-2">
+                            <i class="fa-solid fa-user-plus text-xs"></i> 
+                            <span>Ajouter un Étudiant</span>
+                            <i class="fa-solid fa-lock text-[10px] opacity-60 lock-icon"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Students Table Container -->
+                <div class="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full border-collapse text-left text-sm text-slate-600">
+                            <thead class="bg-slate-50 text-xs text-slate-700 font-semibold uppercase border-b border-slate-100">
+                                <tr>
+                                    <th class="px-6 py-4">Nom Complet</th>
+                                    <th class="px-6 py-4">Contact / E-mail</th>
+                                    <th class="px-6 py-4">Formation suivie</th>
+                                    <th class="px-6 py-4">Téléphone</th>
+                                    <th class="px-6 py-4">Statut Paiement</th>
+                                    <th class="px-6 py-4 text-right">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="studentTableBody" class="divide-y divide-slate-100">
+                                <!-- Dynamic rows are injected here -->
+                            </tbody>
+                        </table>
+                    </div>
+                    <!-- Empty state handling -->
+                    <div id="students-empty-state" class="hidden p-12 text-center space-y-3">
+                        <i class="fa-solid fa-box-open text-4xl text-slate-300"></i>
+                        <h4 class="font-bold text-slate-600">Aucun étudiant trouvé</h4>
+                        <p class="text-xs text-slate-400">Essayez de modifier vos filtres ou ajoutez un nouvel étudiant pour commencer.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB: COURSES / FORMATIONS -->
+            <section id="tab-courses" class="tab-panel hidden space-y-6">
+                <!-- Action bar courses -->
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-4 rounded-xl border border-slate-100 shadow-sm">
+                    <div>
+                        <h3 class="text-lg font-bold text-slate-900">Catalogue des Formations</h3>
+                        <p class="text-xs text-slate-400">Programmes d'apprentissage et de recherche CK-STARLAB</p>
+                    </div>
+                    <button onclick="requireAdmin(() => toggleModal('courseModal', true))" class="admin-restricted-btn bg-brand-600 hover:bg-brand-700 text-white px-4 py-2 rounded-lg text-sm font-semibold shadow-sm transition-all active:scale-95 flex items-center gap-2">
+                        <i class="fa-solid fa-book-bookmark text-xs"></i> 
+                        <span>Créer une Formation</span>
+                        <i class="fa-solid fa-lock text-[10px] opacity-60 lock-icon"></i>
+                    </button>
+                </div>
+
+                <!-- Grid view for Courses -->
+                <div id="coursesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                    <!-- Dynamic courses card layout -->
+                </div>
+            </section>
+
+            <!-- TAB 3: EMPLOYEES -->
+            <section id="tab-employees" class="tab-panel hidden space-y-6">
+                <!-- Action / Add section -->
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-4 rounded-xl border border-slate-100 shadow-sm">
+                    <div>
+                        <h3 class="text-lg font-bold text-slate-900">Membres du Laboratoire</h3>
+                        <p class="text-xs text-slate-400">Formateurs, Chercheurs, Encadrants & Personnel administratif</p>
+                    </div>
+                    <button onclick="requireAdmin(() => toggleModal('employeeModal', true))" class="admin-restricted-btn bg-brand-600 hover:bg-brand-700 text-white px-4 py-2 rounded-lg text-sm font-semibold shadow-sm transition-all active:scale-95 flex items-center gap-2">
+                        <i class="fa-solid fa-user-plus text-xs"></i> 
+                        <span>Ajouter un Employé</span>
+                        <i class="fa-solid fa-lock text-[10px] opacity-60 lock-icon"></i>
+                    </button>
+                </div>
+
+                <!-- Grid view for Employees -->
+                <div id="employeesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                    <!-- Dynamic cards are injected here -->
+                </div>
+            </section>
+
+            <!-- TAB 4: PROJECTS -->
+            <section id="tab-projects" class="tab-panel hidden space-y-6">
+                <!-- Kanban status Columns or Card Boards -->
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-4 rounded-xl border border-slate-100 shadow-sm">
+                    <div>
+                        <h3 class="text-lg font-bold text-slate-900">Portefeuille de Projets</h3>
+                        <p class="text-xs text-slate-400">Suivi du développement des projets R&D de l'incubateur</p>
+                    </div>
+                    <button onclick="requireAdmin(() => toggleModal('projectModal', true))" class="admin-restricted-btn bg-brand-600 hover:bg-brand-700 text-white px-4 py-2 rounded-lg text-sm font-semibold shadow-sm transition-all active:scale-95 flex items-center gap-2">
+                        <i class="fa-solid fa-plus text-xs"></i> 
+                        <span>Lancer un Projet</span>
+                        <i class="fa-solid fa-lock text-[10px] opacity-60 lock-icon"></i>
+                    </button>
+                </div>
+
+                <!-- Projects Kanban/Grid boards -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- Column 1: A Faire -->
+                    <div class="bg-slate-100/70 p-4 rounded-2xl border border-slate-200/55 space-y-4">
+                        <div class="flex items-center justify-between border-b border-slate-200/80 pb-3">
+                            <span class="text-sm font-bold text-slate-600 uppercase flex items-center gap-2">
+                                <span class="h-2 w-2 rounded-full bg-slate-400"></span> À Faire
+                            </span>
+                            <span id="count-todo" class="bg-slate-200 text-slate-700 text-xs px-2 py-0.5 rounded-full font-bold">0</span>
+                        </div>
+                        <div id="projects-todo-list" class="space-y-4 min-h-[400px]">
+                            <!-- Draggable / Interactive Project cards -->
+                        </div>
+                    </div>
+
+                    <!-- Column 2: En cours -->
+                    <div class="bg-sky-50/50 p-4 rounded-2xl border border-sky-100/70 space-y-4">
+                        <div class="flex items-center justify-between border-b border-sky-200/30 pb-3">
+                            <span class="text-sm font-bold text-brand-600 uppercase flex items-center gap-2">
+                                <span class="h-2 w-2 rounded-full bg-brand-500 animate-pulse"></span> En Cours
+                            </span>
+                            <span id="count-inprogress" class="bg-sky-100 text-brand-700 text-xs px-2 py-0.5 rounded-full font-bold">0</span>
+                        </div>
+                        <div id="projects-inprogress-list" class="space-y-4 min-h-[400px]">
+                            <!-- In Progress Cards -->
+                        </div>
+                    </div>
+
+                    <!-- Column 3: Terminé -->
+                    <div class="bg-emerald-50/50 p-4 rounded-2xl border border-emerald-100/50 space-y-4">
+                        <div class="flex items-center justify-between border-b border-emerald-200/30 pb-3">
+                            <span class="text-sm font-bold text-emerald-700 uppercase flex items-center gap-2">
+                                <span class="h-2 w-2 rounded-full bg-emerald-500"></span> Terminé
+                            </span>
+                            <span id="count-completed" class="bg-emerald-100 text-emerald-700 text-xs px-2 py-0.5 rounded-full font-bold">0</span>
+                        </div>
+                        <div id="projects-completed-list" class="space-y-4 min-h-[400px]">
+                            <!-- Completed Cards -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 5: ACCOUNTING -->
+            <section id="tab-accounting" class="tab-panel hidden space-y-6">
+                <!-- Financial Stats Widgets -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm space-y-1">
+                        <span class="text-xs font-bold text-slate-400 uppercase tracking-widest">Revenus Globaux</span>
+                        <p id="total-income-value" class="text-2xl font-black text-emerald-600">$0</p>
+                        <span class="text-[10px] text-slate-400 font-medium">Frais d'études & Prestations de services</span>
+                    </div>
+                    <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm space-y-1">
+                        <span class="text-xs font-bold text-slate-400 uppercase tracking-widest">Dépenses Globales</span>
+                        <p id="total-expense-value" class="text-2xl font-black text-rose-600">$0</p>
+                        <span class="text-[10px] text-slate-400 font-medium">Frais d'exploitation & Salaires</span>
+                    </div>
+                    <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm space-y-1">
+                        <span class="text-xs font-bold text-slate-400 uppercase tracking-widest">Balance Active</span>
+                        <p id="net-balance-value" class="text-2xl font-black text-brand-600">$0</p>
+                        <span class="text-[10px] text-slate-400 font-medium">Bénéfice net actuel du hub</span>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- Left: Transactions Ledger Table -->
+                    <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm lg:col-span-2 space-y-4">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-md font-bold text-slate-900">Registre des Opérations</h3>
+                            <span class="text-xs font-medium text-slate-400">Ordre chronologique inverse</span>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-sm text-left">
+                                <thead class="bg-slate-50 text-xs font-semibold text-slate-500 uppercase border-b border-slate-100">
+                                    <tr>
+                                        <th class="px-4 py-3">Description</th>
+                                        <th class="px-4 py-3">Type</th>
+                                        <th class="px-4 py-3">Montant</th>
+                                        <th class="px-4 py-3">Date</th>
+                                        <th class="px-4 py-3 text-right">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="transactionsTableBody" class="divide-y divide-slate-100">
+                                    <!-- Dinamic Rows -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Right: Add Transaction Card Form -->
+                    <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm space-y-4 h-fit">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-md font-bold text-slate-900">Enregistrer une Écriture</h3>
+                            <span class="admin-lock-badge text-[10px] font-bold text-amber-600 flex items-center gap-1 bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200">
+                                <i class="fa-solid fa-lock text-[9px]"></i> Admin Requis
+                            </span>
+                        </div>
+                        <form id="accountingForm" class="space-y-4">
+                            <div class="space-y-1">
+                                <label class="text-xs font-bold text-slate-500 uppercase">Libellé</label>
+                                <input id="accDesc" type="text" placeholder="Ex: Inscription Jean Mukendi" required class="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                            </div>
+                            <div class="space-y-1">
+                                <label class="text-xs font-bold text-slate-500 uppercase">Type</label>
+                                <select id="accType" class="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                                    <option value="Entrée">Entrée (Revenu)</option>
+                                    <option value="Sortie">Sortie (Dépense)</option>
+                                </select>
+                            </div>
+                            <div class="space-y-1">
+                                <label class="text-xs font-bold text-slate-500 uppercase">Montant ($)</label>
+                                <input id="accAmount" type="number" placeholder="Ex: 500" required class="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                            </div>
+                            <div class="space-y-1">
+                                <label class="text-xs font-bold text-slate-500 uppercase">Date</label>
+                                <input id="accDate" type="date" required class="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                            </div>
+                            <button type="button" onclick="submitAccountingForm()" class="w-full bg-brand-600 hover:bg-brand-700 text-white font-bold text-xs uppercase py-3 rounded-lg tracking-wider transition-colors flex items-center justify-center gap-2">
+                                <span>Ajouter au registre</span>
+                                <i class="fa-solid fa-lock text-[10px] opacity-60 lock-icon"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 6: SUPPORT -->
+            <section id="tab-support" class="tab-panel hidden space-y-6">
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- Right form column -->
+                    <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm space-y-4">
+                        <h3 class="text-md font-bold text-slate-900">Déclarer un Ticket d'Incidence</h3>
+                        <p class="text-xs text-slate-400">Pour tout bug matériel, logiciel ou demande d'assistance technique (Ouvert à tous)</p>
+                        
+                        <form id="supportForm" class="space-y-4">
+                            <div class="space-y-1">
+                                <label class="text-xs font-bold text-slate-500 uppercase">Nom du Demandeur</label>
+                                <input id="ticketName" type="text" placeholder="Ex: Sarah Kanku" required class="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                            </div>
+                            <div class="space-y-1">
+                                <label class="text-xs font-bold text-slate-500 uppercase">Priorité</label>
+                                <select id="ticketPriority" class="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                                    <option value="Basse">Basse</option>
+                                    <option value="Moyenne" selected>Moyenne</option>
+                                    <option value="Haute">Haute</option>
+                                </select>
+                            </div>
+                            <div class="space-y-1">
+                                <label class="text-xs font-bold text-slate-500 uppercase">Message & Description</label>
+                                <textarea id="ticketMessage" rows="4" placeholder="Décrivez votre problème technique ici..." required class="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"></textarea>
+                            </div>
+                            <button type="submit" class="w-full bg-brand-600 hover:bg-brand-700 text-white font-bold text-xs uppercase py-3 rounded-lg tracking-wider transition-colors">
+                                Ouvrir le ticket
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Left: list of tickets -->
+                    <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm lg:col-span-2 space-y-4">
+                        <h3 class="text-md font-bold text-slate-900">Demandes d'Assistance Actives</h3>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-sm text-left">
+                                <thead class="bg-slate-50 text-xs font-semibold text-slate-500 uppercase border-b border-slate-100">
+                                    <tr>
+                                        <th class="px-4 py-3">Demandeur</th>
+                                        <th class="px-4 py-3">Message</th>
+                                        <th class="px-4 py-3">Priorité</th>
+                                        <th class="px-4 py-3">Statut</th>
+                                        <th class="px-4 py-3 text-right">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="ticketsTableBody" class="divide-y divide-slate-100">
+                                    <!-- Dynamic rows -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 7: SETTINGS -->
+            <section id="tab-settings" class="tab-panel hidden space-y-6">
+                <div class="max-w-3xl bg-white p-6 rounded-2xl border border-slate-100 shadow-sm space-y-6">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                        <h3 class="text-lg font-bold text-slate-900">Options Globales de l'Application</h3>
+                        <span class="admin-lock-badge text-xs font-bold text-amber-600 flex items-center gap-1 bg-amber-50 px-3 py-1 rounded-full border border-amber-200">
+                            <i class="fa-solid fa-lock text-[10px]"></i> Admin Requis
+                        </span>
+                    </div>
+                    
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between p-4 bg-slate-50 rounded-xl">
+                            <div>
+                                <h4 class="font-semibold text-slate-800 text-sm">Réinitialisation des Données</h4>
+                                <p class="text-xs text-slate-400">Efface tous les changements dans le stockage local et réinitialise les données d'usine.</p>
+                            </div>
+                            <button onclick="requireAdmin(() => factoryResetConfirm())" class="admin-restricted-btn bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 font-bold text-xs px-4 py-2.5 rounded-lg transition-colors flex items-center gap-2">
+                                <span>Réinitialiser d'usine</span>
+                                <i class="fa-solid fa-lock text-[10px] opacity-60 lock-icon"></i>
+                            </button>
+                        </div>
+
+                        <div class="flex items-center justify-between p-4 bg-slate-50 rounded-xl">
+                            <div>
+                                <h4 class="font-semibold text-slate-800 text-sm">Mode Démonstration</h4>
+                                <p class="text-xs text-slate-400">Remplir instantanément la base de données avec des étudiants, employés, projets et écritures fictifs.</p>
+                            </div>
+                            <button onclick="requireAdmin(() => injectDemoData())" class="admin-restricted-btn bg-emerald-50 hover:bg-emerald-100 text-emerald-600 border border-emerald-200 font-bold text-xs px-4 py-2.5 rounded-lg transition-colors flex items-center gap-2">
+                                <span>Injecter Démo R&D</span>
+                                <i class="fa-solid fa-lock text-[10px] opacity-60 lock-icon"></i>
+                            </button>
+                        </div>
+
+                        <div class="flex items-center justify-between p-4 bg-slate-50 rounded-xl">
+                            <div>
+                                <h4 class="font-semibold text-slate-800 text-sm">Nom du Hub d'Innovation</h4>
+                                <p class="text-xs text-slate-400">Modifier l'étiquette affichée sur le bandeau de l'application</p>
+                            </div>
+                            <input id="hub-name-input" type="text" value="CK-STARLAB" class="px-3 py-1.5 border border-slate-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-brand-500 font-semibold w-40">
+                        </div>
+                    </div>
+                    
+                    <div class="pt-4 border-t border-slate-100 flex justify-end">
+                        <button onclick="requireAdmin(() => saveSettings())" class="admin-restricted-btn bg-brand-600 hover:bg-brand-700 text-white font-bold text-xs px-6 py-3 rounded-lg transition-all uppercase tracking-wider flex items-center gap-2">
+                            <span>Sauvegarder les Paramètres</span>
+                            <i class="fa-solid fa-lock text-[10px] opacity-60 lock-icon"></i>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+
+        <!-- Footer -->
+        <footer class="bg-white border-t border-slate-100 px-6 py-4 text-center text-xs text-slate-400">
+            © 2026 CK-STARLAB — Innovation • Formation • Technologie. Conçu avec amour pour le Lab.
+        </footer>
+    </main>
+</div>
+
+<!-- MODAL 0: ADMINISTRATOR PASSWORD LOGIN MODAL -->
+<div id="adminLoginModal" class="fixed inset-0 bg-slate-900/60 flex items-center justify-center z-[100] p-4 hidden backdrop-blur-xs">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden transform transition-all border border-slate-100">
+        <div class="bg-gradient-to-r from-slate-950 to-slate-900 p-6 text-white flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="h-8 w-8 bg-brand-500/20 text-brand-400 rounded-lg flex items-center justify-center border border-brand-500/30">
+                    <i class="fa-solid fa-shield-halved text-sm animate-pulse"></i>
+                </div>
+                <div>
+                    <h3 class="text-base font-bold">Authentification Requise</h3>
+                    <p class="text-[10px] text-slate-400 font-medium">Sécurité CK-STARLAB Hub</p>
+                </div>
+            </div>
+            <button onclick="toggleModal('adminLoginModal', false)" class="text-slate-400 hover:text-white transition-colors">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+        </div>
+        <form id="adminLoginForm" class="p-6 space-y-4">
+            <div class="text-center py-2">
+                <div class="h-14 w-14 bg-slate-50 text-slate-400 rounded-full flex items-center justify-center mx-auto mb-3 border border-slate-100">
+                    <i class="fa-solid fa-lock text-2xl"></i>
+                </div>
+                <p class="text-xs text-slate-500 leading-relaxed max-w-xs mx-auto">
+                    Veuillez saisir le mot de passe d'administration pour déverrouiller l'accès aux modifications.
+                </p>
+            </div>
+            <div class="space-y-1">
+                <label class="text-xs font-bold text-slate-500 uppercase tracking-wider block">Mot de passe Administrateur</label>
+                <div class="relative">
+                    <i class="fa-solid fa-key absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                    <input type="password" id="adminPasswordInput" placeholder="Saisir le code secret..." required class="w-full pl-10 pr-10 py-3 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none font-mono">
+                    <button type="button" onclick="togglePasswordVisibility('adminPasswordInput', this)" class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
+                        <i class="fa-regular fa-eye text-xs"></i>
+                    </button>
+                </div>
+            </div>
+            <div id="adminLoginError" class="text-xs font-semibold text-rose-600 hidden flex items-center gap-1 bg-rose-50 p-2.5 rounded-lg border border-rose-100">
+                <i class="fa-solid fa-triangle-exclamation"></i> Mot de passe incorrect. Veuillez réessayer.
+            </div>
+            <div class="pt-2 flex gap-3">
+                <button type="button" onclick="toggleModal('adminLoginModal', false)" class="flex-1 border border-slate-200 hover:bg-slate-50 py-3 rounded-xl text-xs font-bold text-slate-600 transition-colors uppercase tracking-wider">
+                    Annuler
+                </button>
+                <button type="submit" class="flex-1 bg-brand-600 hover:bg-brand-700 text-white py-3 rounded-xl text-xs font-bold shadow-md transition-all active:scale-95 uppercase tracking-wider">
+                    Valider <i class="fa-solid fa-unlock-keyhole ml-1"></i>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- CUSTOM CONFIRMATION MODAL (Replaces confirm()) -->
+<div id="customConfirmModal" class="fixed inset-0 bg-slate-900/60 flex items-center justify-center z-[110] p-4 hidden backdrop-blur-xs">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm overflow-hidden transform transition-all border border-slate-100 p-6 space-y-4">
+        <div class="text-center space-y-2">
+            <div id="confirmIconContainer" class="h-12 w-12 rounded-full flex items-center justify-center mx-auto text-xl">
+                <i id="confirmIcon" class="fa-solid"></i>
+            </div>
+            <h3 id="confirmTitle" class="text-base font-extrabold text-slate-900">Confirmation</h3>
+            <p id="confirmMessage" class="text-xs text-slate-500 leading-relaxed"></p>
+        </div>
+        <div class="flex gap-3">
+            <button id="confirmCancelBtn" class="flex-1 border border-slate-200 hover:bg-slate-50 py-2.5 rounded-xl text-xs font-bold text-slate-600 transition-colors uppercase tracking-wider">
+                Annuler
+            </button>
+            <button id="confirmConfirmBtn" class="flex-1 py-2.5 rounded-xl text-xs font-bold text-white transition-all active:scale-95 uppercase tracking-wider">
+                Confirmer
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL 1: STUDENT MODAL -->
+<div id="studentModal" class="fixed inset-0 bg-slate-900/50 flex items-center justify-center z-50 p-4 hidden">
+    <div class="bg-white rounded-2xl shadow-xl w-full max-w-lg overflow-hidden transform transition-all">
+        <div class="bg-slate-950 p-6 text-white flex items-center justify-between">
+            <h3 class="text-lg font-bold">Ajouter un Étudiant</h3>
+            <button onclick="toggleModal('studentModal', false)" class="text-slate-400 hover:text-white transition-colors">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+        </div>
+        <form id="studentForm" class="p-6 space-y-4">
+            <div class="space-y-1">
+                <label class="text-xs font-bold text-slate-500 uppercase">Nom Complet</label>
+                <input type="text" id="fullname" placeholder="Ex: Jean Mukendi" required class="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
+            </div>
+            <div class="space-y-1">
+                <label class="text-xs font-bold text-slate-500 uppercase">E-mail de Contact</label>
+                <input type="email" id="email" placeholder="Ex: jean@gmail.com" required class="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
+            </div>
+            <div class="space-y-1">
+                <label class="text-xs font-bold text-slate-500 uppercase">Formation</label>
+                <select id="formation" required class="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                    <!-- Dynamic populated through code database -->
+                </select>
+            </div>
+            <div class="space-y-1">
+                <label class="text-xs font-bold text-slate-500 uppercase">Téléphone (WhatsApp)</label>
+                <input type="text" id="phone" placeholder="Ex: +243 900 000 001" required class="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
+            </div>
+            <div class="space-y-1">
+                <label class="text-xs font-bold text-slate-500 uppercase">Statut Frais de Scolarité</label>
+                <select id="payment" class="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                    <option value="Payé">Payé</option>
+                    <option value="Non payé" selected>Non payé</option>
+                </select>
+            </div>
+            <div class="pt-4 flex gap-3">
+                <button type="button" onclick="toggleModal('studentModal', false)" class="flex-1 border border-slate-200 hover:bg-slate-50 py-2.5 rounded-lg text-sm font-semibold text-slate-600 transition-colors">Annuler</button>
+                <button type="submit" class="flex-1 bg-brand-600 hover:bg-brand-700 text-white py-2.5 rounded-lg text-sm font-semibold shadow-sm transition-colors">Créer la fiche</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- MODAL: COURSE CREATION MODAL -->
+<div id="courseModal" class="fixed inset-0 bg-slate-900/50 flex items-center justify-center z-50 p-4 hidden">
+    <div class="bg-white rounded-2xl shadow-xl w-full max-w-lg overflow-hidden transform transition-all">
+        <div class="bg-slate-950 p-6 text-white flex items-center justify-between">
+            <h3 class="text-lg font-bold">Créer une Formation</h3>
+            <button onclick="toggleModal('courseModal', false)" class="text-slate-400 hover:text-white transition-colors">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+        </div>
+        <form id="courseForm" class="p-6 space-y-4">
+            <div class="space-y-1">
+                <label class="text-xs font-bold text-slate-500 uppercase">Titre de la Formation</label>
+                <input type="text" id="courseTitle" placeholder="Ex: Cybersécurité & Réseaux" required class="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+                <div class="space-y-1">
+                    <label class="text-xs font-bold text-slate-500 uppercase">Durée (Mois / Heures)</label>
+                    <input type="text" id="courseDuration" placeholder="Ex: 6 mois" required class="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                </div>
+                <div class="space-y-1">
+                    <label class="text-xs font-bold text-slate-500 uppercase">Coût / Frais Scolaires ($)</label>
+                    <input type="number" id="courseCost" placeholder="Ex: 500" required class="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                </div>
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+                <div class="space-y-1">
+                    <label class="text-xs font-bold text-slate-500 uppercase">Responsable / Enseignant</label>
+                    <input type="text" id="courseTeacher" placeholder="Ex: Sarah Kanku" required class="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                </div>
+                <div class="space-y-1">
+                    <label class="text-xs font-bold text-slate-500 uppercase">Catégorie</label>
+                    <select id="courseCategory" class="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                        <option value="Technique" selected>Technique</option>
+                        <option value="Design">Design / Graphisme</option>
+                        <option value="Sécurité">Sécurité / Cyber</option>
+                        <option value="Recherche">Recherche / IA</option>
+                    </select>
+                </div>
+            </div>
+            <div class="pt-4 flex gap-3">
+                <button type="button" onclick="toggleModal('courseModal', false)" class="flex-1 border border-slate-200 hover:bg-slate-50 py-2.5 rounded-lg text-sm font-semibold text-slate-600 transition-colors">Annuler</button>
+                <button type="submit" class="flex-1 bg-brand-600 hover:bg-brand-700 text-white py-2.5 rounded-lg text-sm font-semibold shadow-sm transition-colors">Créer le programme</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- MODAL 2: EMPLOYEE MODAL -->
+<div id="employeeModal" class="fixed inset-0 bg-slate-900/50 flex items-center justify-center z-50 p-4 hidden">
+    <div class="bg-white rounded-2xl shadow-xl w-full max-w-lg overflow-hidden transform transition-all">
+        <div class="bg-slate-950 p-6 text-white flex items-center justify-between">
+            <h3 class="text-lg font-bold">Ajouter un Collaborateur</h3>
+            <button onclick="toggleModal('employeeModal', false)" class="text-slate-400 hover:text-white transition-colors">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+        </div>
+        <form id="employeeForm" class="p-6 space-y-4">
+            <div class="space-y-1">
+                <label class="text-xs font-bold text-slate-500 uppercase">Nom Complet</label>
+                <input type="text" id="empName" placeholder="Ex: Dr. Martin Kabeya" required class="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
+            </div>
+            <div class="space-y-1">
+                <label class="text-xs font-bold text-slate-500 uppercase">Rôle / Poste</label>
+                <input type="text" id="empRole" placeholder="Ex: Chercheur IoT & Blockchain" required class="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
+            </div>
+            <div class="space-y-1">
+                <label class="text-xs font-bold text-slate-500 uppercase">Département</label>
+                <select id="empDept" class="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                    <option value="Formation">Formation / Enseignement</option>
+                    <option value="R&D Lab" selected>Recherche & Développement (Lab)</option>
+                    <option value="Administration">Direction / Administration</option>
+                    <option value="Technique">Infrastructure & Support</option>
+                </select>
+            </div>
+            <div class="space-y-1">
+                <label class="text-xs font-bold text-slate-500 uppercase">Adresse E-mail</label>
+                <input type="email" id="empEmail" placeholder="Ex: kabeya@ckstarlab.com" required class="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
+            </div>
+            <div class="pt-4 flex gap-3">
+                <button type="button" onclick="toggleModal('employeeModal', false)" class="flex-1 border border-slate-200 hover:bg-slate-50 py-2.5 rounded-lg text-sm font-semibold text-slate-600 transition-colors">Annuler</button>
+                <button type="submit" class="flex-1 bg-brand-600 hover:bg-brand-700 text-white py-2.5 rounded-lg text-sm font-semibold shadow-sm transition-colors">Enregistrer</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- MODAL 3: PROJECT MODAL -->
+<div id="projectModal" class="fixed inset-0 bg-slate-900/50 flex items-center justify-center z-50 p-4 hidden">
+    <div class="bg-white rounded-2xl shadow-xl w-full max-w-lg overflow-hidden transform transition-all">
+        <div class="bg-slate-950 p-6 text-white flex items-center justify-between">
+            <h3 class="text-lg font-bold">Lancer un Nouveau Projet</h3>
+            <button onclick="toggleModal('projectModal', false)" class="text-slate-400 hover:text-white transition-colors">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+        </div>
+        <form id="projectForm" class="p-6 space-y-4">
+            <div class="space-y-1">
+                <label class="text-xs font-bold text-slate-500 uppercase">Titre du Projet</label>
+                <input type="text" id="projTitle" placeholder="Ex: Smart Water Management" required class="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
+            </div>
+            <div class="space-y-1">
+                <label class="text-xs font-bold text-slate-500 uppercase">Description succinte</label>
+                <input type="text" id="projDesc" placeholder="Ex: Développer un capteur IoT et Dashboard analytique" required class="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+                <div class="space-y-1">
+                    <label class="text-xs font-bold text-slate-500 uppercase">Responsable (Leader)</label>
+                    <input type="text" id="projLeader" placeholder="Ex: Sarah Kanku" required class="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                </div>
+                <div class="space-y-1">
+                    <label class="text-xs font-bold text-slate-500 uppercase">Statut initial</label>
+                    <select id="projStatus" class="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                        <option value="todo">À Faire</option>
+                        <option value="inprogress" selected>En Cours</option>
+                        <option value="completed">Terminé</option>
+                    </select>
+                </div>
+            </div>
+            <div class="space-y-1">
+                <label class="text-xs font-bold text-slate-500 uppercase">Priorité</label>
+                <select id="projPriority" class="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                    <option value="Normal">Normal</option>
+                    <option value="Important" selected>Important</option>
+                    <option value="Urgent">Urgent</option>
+                </select>
+            </div>
+            <div class="pt-4 flex gap-3">
+                <button type="button" onclick="toggleModal('projectModal', false)" class="flex-1 border border-slate-200 hover:bg-slate-50 py-2.5 rounded-lg text-sm font-semibold text-slate-600 transition-colors">Annuler</button>
+                <button type="submit" class="flex-1 bg-brand-600 hover:bg-brand-700 text-white py-2.5 rounded-lg text-sm font-semibold shadow-sm transition-colors">Lancer le projet</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+// Default Seed Database in case localStorage is empty
+const defaultStudents = [
+    { id: 1, fullname: "Jean Mukendi", email: "jean@gmail.com", formation: "Développement Web", phone: "+243 900000001", payment: "Payé" },
+    { id: 2, fullname: "Sarah Kanku", email: "sarah@gmail.com", formation: "Cybersécurité", phone: "+243 900000002", payment: "Non payé" },
+    { id: 3, fullname: "Gaston Kabamba", email: "gaston@outlook.com", formation: "Data Science & IA", phone: "+243 812234567", payment: "Payé" },
+    { id: 4, fullname: "Rachel Masengo", email: "rachel@starlab.org", formation: "UI/UX Design", phone: "+243 999321456", payment: "Non payé" }
+];
+
+const defaultEmployees = [
+    { id: 1, fullname: "Dr. Charles Kabeya", role: "Directeur R&D", dept: "Administration", email: "charles@ckstarlab.com" },
+    { id: 2, fullname: "Sarah Kanku", role: "Formatrice SecOps", dept: "Formation", email: "sarah.k@ckstarlab.com" },
+    { id: 3, fullname: "Marc Tshilombo", role: "Lead Dev Fullstack", dept: "Technique", email: "marc@ckstarlab.com" },
+    { id: 4, fullname: "Naomie Mutombo", role: "Chercheuse UI/UX", dept: "R&D Lab", email: "naomie@ckstarlab.com" }
+];
+
+const defaultCourses = [
+    { id: 1, title: "Développement Web", duration: "6 mois", cost: 450, teacher: "Marc Tshilombo", category: "Technique" },
+    { id: 2, title: "Cybersécurité", duration: "4 mois", cost: 600, teacher: "Sarah Kanku", category: "Sécurité" },
+    { id: 3, title: "Data Science & IA", duration: "8 mois", cost: 800, teacher: "Dr. Charles Kabeya", category: "Recherche" },
+    { id: 4, title: "UI/UX Design", duration: "3 mois", cost: 350, teacher: "Naomie Mutombo", category: "Design" }
+];
+
+const defaultProjects = [
+    { id: 1, title: "Plateforme CK-Elearning", desc: "Création du LMS universitaire pour les formations distantes.", leader: "Marc Tshilombo", status: "inprogress", priority: "Important" },
+    { id: 2, title: "Capteur Pollution IoT", desc: "Prototype matériel de mesure des PM2.5 à Kinshasa.", leader: "Dr. Charles Kabeya", status: "todo", priority: "Urgent" },
+    { id: 3, title: "Audit Infra Securisé", desc: "Penetration testing complet de l'incubateur CK.", leader: "Sarah Kanku", status: "completed", priority: "Normal" }
+];
+
+const defaultTransactions = [
+    { id: 1, desc: "Frais Inscription J. Mukendi", type: "Entrée", amount: 450, date: "2026-05-10" },
+    { id: 2, desc: "Achat Modules ESP32 (IoT)", type: "Sortie", amount: 120, date: "2026-05-15" },
+    { id: 3, desc: "Frais Inscription G. Kabamba", type: "Entrée", amount: 600, date: "2026-05-20" },
+    { id: 4, desc: "Achat Nom de Domaine .cd", type: "Sortie", amount: 50, date: "2026-05-22" },
+    { id: 5, desc: "Contrat Prestation Smart-Water", type: "Entrée", amount: 3500, date: "2026-06-02" }
+];
+
+const defaultTickets = [
+    { id: 1, name: "Jean Mukendi", message: "Impossible de se connecter au réseau wifi LAB-SECURE", priority: "Haute", status: "Ouvert" },
+    { id: 2, name: "Marc Tshilombo", message: "Imprimante 3D bouchée lors de l'impression ABS", priority: "Moyenne", status: "Résolu" }
+];
+
+// App State Management loaded from localStorage
+let state = {
+    students: JSON.parse(localStorage.getItem('ck_students')) || defaultStudents,
+    courses: JSON.parse(localStorage.getItem('ck_courses')) || defaultCourses,
+    employees: JSON.parse(localStorage.getItem('ck_employees')) || defaultEmployees,
+    projects: JSON.parse(localStorage.getItem('ck_projects')) || defaultProjects,
+    transactions: JSON.parse(localStorage.getItem('ck_transactions')) || defaultTransactions,
+    tickets: JSON.parse(localStorage.getItem('ck_tickets')) || defaultTickets,
+    hubName: localStorage.getItem('ck_hubName') || 'CK-STARLAB',
+    isAdmin: JSON.parse(localStorage.getItem('ck_isAdmin')) || false
+};
+
+// Admin Password Settings
+const ADMIN_PASSWORD = "19042001";
+let pendingAdminCallback = null;
+
+// Global variables
+let analyticsChartInstance = null;
+
+// Initialize on Document Load
+window.onload = function() {
+    initUI();
+    renderAll();
+    setupEventListeners();
+    updateAdminUI();
+};
+
+// Save helper to maintain persistence
+function saveStateToStorage() {
+    localStorage.setItem('ck_students', JSON.stringify(state.students));
+    localStorage.setItem('ck_courses', JSON.stringify(state.courses));
+    localStorage.setItem('ck_employees', JSON.stringify(state.employees));
+    localStorage.setItem('ck_projects', JSON.stringify(state.projects));
+    localStorage.setItem('ck_transactions', JSON.stringify(state.transactions));
+    localStorage.setItem('ck_tickets', JSON.stringify(state.tickets));
+    localStorage.setItem('ck_hubName', state.hubName);
+    localStorage.setItem('ck_isAdmin', JSON.stringify(state.isAdmin));
+}
+
+// Custom Premium Toast Notification System
+function showToast(message, type = "success") {
+    const container = document.getElementById("toast-container");
+    const toast = document.createElement("div");
+    
+    let colorClasses = "bg-emerald-500 text-white";
+    let icon = "fa-check-circle";
+    
+    if (type === "error") {
+        colorClasses = "bg-rose-500 text-white";
+        icon = "fa-circle-exclamation";
+    } else if (type === "info") {
+        colorClasses = "bg-blue-500 text-white";
+        icon = "fa-circle-info";
+    }
+    
+    toast.className = `flex items-center gap-3 px-4 py-3 rounded-xl shadow-lg transform transition-all duration-300 translate-y-2 opacity-0 text-sm ${colorClasses}`;
+    toast.innerHTML = `
+        <i class="fa-solid ${icon} text-lg shrink-0"></i>
+        <div class="font-semibold">${message}</div>
+    `;
+    
+    container.appendChild(toast);
+    
+    // Animate in
+    setTimeout(() => {
+        toast.classList.remove("translate-y-2", "opacity-0");
+    }, 10);
+    
+    // Animate out and destroy
+    setTimeout(() => {
+        toast.classList.add("translate-y-2", "opacity-0");
+        setTimeout(() => toast.remove(), 300);
+    }, 3500);
+}
+
+// Reusable Non-blocking Custom Confirmation Dialog
+function showCustomConfirm(title, message, options = {}) {
+    const modal = document.getElementById("customConfirmModal");
+    const titleEl = document.getElementById("confirmTitle");
+    const msgEl = document.getElementById("confirmMessage");
+    const iconContainer = document.getElementById("confirmIconContainer");
+    const icon = document.getElementById("confirmIcon");
+    const cancelBtn = document.getElementById("confirmCancelBtn");
+    const confirmBtn = document.getElementById("confirmConfirmBtn");
+    
+    titleEl.textContent = title;
+    msgEl.textContent = message;
+    
+    // Custom theme styling
+    const type = options.type || 'danger'; // danger, warning, success
+    if (type === 'danger') {
+        iconContainer.className = "h-12 w-12 rounded-full flex items-center justify-center mx-auto text-xl bg-rose-50 text-rose-600 border border-rose-100";
+        icon.className = "fa-solid fa-triangle-exclamation";
+        confirmBtn.className = "flex-1 bg-rose-600 hover:bg-rose-700 text-white py-2.5 rounded-xl text-xs font-bold transition-all active:scale-95 uppercase tracking-wider shadow-sm shadow-rose-500/10";
+    } else {
+        iconContainer.className = "h-12 w-12 rounded-full flex items-center justify-center mx-auto text-xl bg-amber-50 text-amber-600 border border-amber-100";
+        icon.className = "fa-solid fa-circle-question";
+        confirmBtn.className = "flex-1 bg-brand-600 hover:bg-brand-700 text-white py-2.5 rounded-xl text-xs font-bold transition-all active:scale-95 uppercase tracking-wider shadow-sm shadow-brand-500/10";
+    }
+    
+    confirmBtn.textContent = options.confirmText || "Confirmer";
+    
+    // Open dialog
+    modal.classList.remove("hidden");
+    
+    // Button actions
+    confirmBtn.onclick = function() {
+        modal.classList.add("hidden");
+        if (options.onConfirm) options.onConfirm();
+    };
+    
+    cancelBtn.onclick = function() {
+        modal.classList.add("hidden");
+        if (options.onCancel) options.onCancel();
+    };
+}
+
+// Setup basic labels and active tab triggers
+function initUI() {
+    document.querySelectorAll('.sidebar h1').forEach(el => {
+        el.textContent = state.hubName;
+    });
+    document.getElementById('hub-name-input').value = state.hubName;
+}
+
+// Navigation switcher
+function switchTab(tabId) {
+    // Hide all panel sections
+    document.querySelectorAll('.tab-panel').forEach(panel => {
+        panel.classList.add('hidden');
+    });
+    
+    // Show chosen panel
+    const targetedPanel = document.getElementById(`tab-${tabId}`);
+    if(targetedPanel) targetedPanel.classList.remove('hidden');
+    
+    // Active navigation element highlights
+    document.querySelectorAll('.nav-item').forEach(btn => {
+        btn.classList.remove('active-nav');
+        btn.classList.add('text-slate-400');
+    });
+    
+    // Find matching button to apply active styling
+    const triggerBtn = Array.from(document.querySelectorAll('.nav-item')).find(btn => 
+        btn.getAttribute('onclick').includes(tabId)
+    );
+    if (triggerBtn) {
+        triggerBtn.classList.add('active-nav');
+        triggerBtn.classList.remove('text-slate-400');
+    }
+    
+    // Update header Title
+    const headerTitle = document.getElementById("currentPageTitle");
+    const pageTitles = {
+        'dashboard': 'Tableau de bord',
+        'students': 'Fiches Étudiants',
+        'courses': 'Formations & Programmes',
+        'employees': 'Staff & Chercheurs',
+        'projects': 'Kanban R&D Projets',
+        'accounting': 'Comptabilité Analytique',
+        'support': 'Tickets de Support LAB',
+        'settings': 'Configurations Système'
+    };
+    headerTitle.textContent = pageTitles[tabId] || 'CK-STARLAB';
+    
+    // Close sidebar on mobile after choosing
+    const sidebar = document.getElementById('sidebar');
+    if (window.innerWidth < 1024) {
+        sidebar.classList.add('-translate-x-full');
+    }
+    
+    // Redraw charts if entering dashboard
+    if (tabId === 'dashboard') {
+        renderAnalyticsChart();
+    }
+}
+
+// Modal open/close controller
+function toggleModal(modalId, show) {
+    const modal = document.getElementById(modalId);
+    if (!modal) return;
+    if (show) {
+        modal.classList.remove('hidden');
+    } else {
+        modal.classList.add('hidden');
+    }
+}
+
+// Guard to require administrator privileges before executing callback
+function requireAdmin(callback) {
+    if (state.isAdmin) {
+        if (callback) callback();
+    } else {
+        // Queue the operation to proceed once successfully authorized
+        pendingAdminCallback = callback;
+        openAdminLoginModal();
+    }
+}
+
+// Open Administrator credentials validation modal
+function openAdminLoginModal() {
+    toggleModal('adminLoginModal', true);
+    document.getElementById("adminPasswordInput").value = "";
+    document.getElementById("adminLoginError").classList.add("hidden");
+    document.getElementById("adminPasswordInput").focus();
+}
+
+// Handle Administrator toggle activation/deactivation
+function handleAdminToggle() {
+    if (state.isAdmin) {
+        // Disconnect admin
+        state.isAdmin = false;
+        saveStateToStorage();
+        updateAdminUI();
+        renderAll();
+        showToast("Session Administrateur fermée.", "info");
+    } else {
+        // Open Login UI
+        pendingAdminCallback = null;
+        openAdminLoginModal();
+    }
+}
+
+// Toggle input field eye / visibility
+function togglePasswordVisibility(inputId, btnEl) {
+    const input = document.getElementById(inputId);
+    const icon = btnEl.querySelector('i');
+    if (input.type === "password") {
+        input.type = "text";
+        icon.className = "fa-regular fa-eye-slash text-xs";
+    } else {
+        input.type = "password";
+        icon.className = "fa-regular fa-eye text-xs";
+    }
+}
+
+// Update UI to adapt and lock features depending on state.isAdmin
+function updateAdminUI() {
+    const sidebarIndicator = document.getElementById("admin-sidebar-indicator");
+    const sidebarAvatar = document.getElementById("admin-sidebar-avatar");
+    const sidebarName = document.getElementById("admin-sidebar-name");
+    const sidebarStatus = document.getElementById("admin-sidebar-status");
+    const sidebarBtn = document.getElementById("adminToggleButton");
+    
+    const headerBadge = document.getElementById("adminHeaderBadge");
+    
+    if (state.isAdmin) {
+        // Sidebar configurations
+        sidebarIndicator.className = "absolute bottom-0 right-0 block h-2.5 w-2.5 rounded-full bg-emerald-500 ring-2 ring-slate-950 animate-pulse";
+        sidebarAvatar.src = "https://placehold.co/100x100/0c4a6e/ffffff?text=AD";
+        sidebarName.textContent = "Directeur CK";
+        sidebarStatus.textContent = "Administrateur Hub";
+        
+        sidebarBtn.innerHTML = `<i class="fa-solid fa-unlock-keyhole text-xs"></i> Déconnexion Admin`;
+        sidebarBtn.className = "w-full flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs font-bold transition-all border bg-rose-950/30 text-rose-400 border-rose-800/40 hover:bg-rose-900/40 cursor-pointer active:scale-95";
+        
+        // Header badge configuration
+        headerBadge.className = "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 cursor-pointer hover:bg-emerald-100 transition-colors";
+        headerBadge.innerHTML = `<span class="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse"></span> Administrateur`;
+        headerBadge.title = "Cliquez pour fermer la session admin";
+        
+        // Remove visual lock indicator on buttons
+        document.querySelectorAll(".admin-restricted-btn").forEach(btn => {
+            const icon = btn.querySelector(".lock-icon");
+            if (icon) icon.className = "fa-solid fa-unlock text-[10px] opacity-70 lock-icon text-emerald-400";
+        });
+        
+        // Remove generic lock badges
+        document.querySelectorAll(".admin-lock-badge").forEach(badge => {
+            badge.className = "admin-lock-badge text-[10px] font-bold text-emerald-600 flex items-center gap-1 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200";
+            badge.innerHTML = `<i class="fa-solid fa-unlock text-[9px]"></i> Déverrouillé`;
+        });
+        
+    } else {
+        // Sidebar configurations
+        sidebarIndicator.className = "absolute bottom-0 right-0 block h-2.5 w-2.5 rounded-full bg-slate-500 ring-2 ring-slate-950";
+        sidebarAvatar.src = "https://placehold.co/100x100/1e293b/cbd5e1?text=V";
+        sidebarName.textContent = "Invité / Staff";
+        sidebarStatus.textContent = "Mode consultation";
+        
+        sidebarBtn.innerHTML = `<i class="fa-solid fa-lock text-xs"></i> Connexion Admin`;
+        sidebarBtn.className = "w-full flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs font-bold transition-all border bg-brand-600 hover:bg-brand-700 text-white border-transparent cursor-pointer active:scale-95 shadow-sm";
+        
+        // Header badge configuration
+        headerBadge.className = "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200 cursor-pointer hover:bg-amber-100 transition-colors";
+        headerBadge.innerHTML = `<i class="fa-solid fa-shield-halved text-[10px]"></i> Visiteur`;
+        headerBadge.title = "Cliquez pour activer le mode administrateur";
+        
+        // Add visual lock indicator on buttons
+        document.querySelectorAll(".admin-restricted-btn").forEach(btn => {
+            const icon = btn.querySelector(".lock-icon");
+            if (icon) icon.className = "fa-solid fa-lock text-[10px] opacity-60 lock-icon text-amber-500";
+        });
+        
+        // Show locked badges
+        document.querySelectorAll(".admin-lock-badge").forEach(badge => {
+            badge.className = "admin-lock-badge text-[10px] font-bold text-amber-600 flex items-center gap-1 bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200";
+            badge.innerHTML = `<i class="fa-solid fa-lock text-[9px]"></i> Admin Requis`;
+        });
+    }
+}
+
+function setupEventListeners() {
+    // Mobile menu togglers
+    const mobileBtn = document.getElementById('mobileMenuBtn');
+    const toggleBtn = document.getElementById('sidebarToggleBtn');
+    const sidebar = document.getElementById('sidebar');
+    
+    const toggleSidebar = () => {
+        sidebar.classList.toggle('-translate-x-full');
+    };
+    
+    if (mobileBtn) mobileBtn.addEventListener('click', toggleSidebar);
+    if (toggleBtn) toggleBtn.addEventListener('click', toggleSidebar);
+    
+    // Close sidebar on outer tap
+    document.addEventListener('click', function(e) {
+        if (window.innerWidth < 1024) {
+            if (!sidebar.contains(e.target) && !mobileBtn.contains(e.target) && !toggleBtn.contains(e.target)) {
+                sidebar.classList.add('-translate-x-full');
+            }
+        }
+    });
+
+    // Custom Admin Login Form Submission handler
+    document.getElementById("adminLoginForm").addEventListener("submit", function(e) {
+        e.preventDefault();
+        const inputPassword = document.getElementById("adminPasswordInput").value;
+        const errorEl = document.getElementById("adminLoginError");
+        
+        if (inputPassword === ADMIN_PASSWORD) {
+            state.isAdmin = true;
+            saveStateToStorage();
+            updateAdminUI();
+            renderAll();
+            toggleModal('adminLoginModal', false);
+            showToast("Mode Administrateur déverrouillé !", "success");
+            
+            // Execute the action that originally triggered the login
+            if (pendingAdminCallback) {
+                const cb = pendingAdminCallback;
+                pendingAdminCallback = null;
+                setTimeout(cb, 100);
+            }
+        } else {
+            errorEl.classList.remove("hidden");
+            document.getElementById("adminPasswordInput").focus();
+            showToast("Accès refusé. Code secret erroné.", "error");
+        }
+    });
+
+    // Student Form Submission
+    document.getElementById("studentForm").addEventListener("submit", function(e) {
+        e.preventDefault();
+        const fullname = document.getElementById("fullname").value.trim();
+        const email = document.getElementById("email").value.trim();
+        const formation = document.getElementById("formation").value;
+        const phone = document.getElementById("phone").value.trim();
+        const payment = document.getElementById("payment").value;
+
+        const newStudent = {
+            id: Date.now(),
+            fullname,
+            email,
+            formation,
+            phone,
+            payment
+        };
+
+        state.students.push(newStudent);
+        saveStateToStorage();
+        renderStudents();
+        renderDashboardStats();
+        
+        // Dynamic auto-added income event
+        if (payment === "Payé") {
+            const selectedCourse = state.courses.find(c => c.title === formation);
+            const tuitionFee = selectedCourse ? selectedCourse.cost : 450;
+            state.transactions.push({
+                id: Date.now() + 1,
+                desc: `Frais Auto: Inscription ${fullname}`,
+                type: "Entrée",
+                amount: tuitionFee,
+                date: new Date().toISOString().split('T')[0]
+            });
+            saveStateToStorage();
+            renderAccounting();
+        }
+
+        toggleModal('studentModal', false);
+        this.reset();
+        showToast(`Étudiant ${fullname} ajouté avec succès !`);
+    });
+
+    // Course Form Submission
+    document.getElementById("courseForm").addEventListener("submit", function(e) {
+        e.preventDefault();
+        const title = document.getElementById("courseTitle").value.trim();
+        const duration = document.getElementById("courseDuration").value.trim();
+        const cost = parseFloat(document.getElementById("courseCost").value);
+        const teacher = document.getElementById("courseTeacher").value.trim();
+        const category = document.getElementById("courseCategory").value;
+
+        const newCourse = {
+            id: Date.now(),
+            title,
+            duration,
+            cost,
+            teacher,
+            category
+        };
+
+        state.courses.push(newCourse);
+        saveStateToStorage();
+        renderCourses();
+        populateStudentCoursesDropdown();
+
+        toggleModal('courseModal', false);
+        this.reset();
+        showToast(`Nouvelle formation "${title}" créée !`);
+    });
+
+    // Employee Form Submission
+    document.getElementById("employeeForm").addEventListener("submit", function(e) {
+        e.preventDefault();
+        const fullname = document.getElementById("empName").value.trim();
+        const role = document.getElementById("empRole").value.trim();
+        const dept = document.getElementById("empDept").value;
+        const email = document.getElementById("empEmail").value.trim();
+
+        const newEmployee = {
+            id: Date.now(),
+            fullname,
+            role,
+            dept,
+            email
+        };
+
+        state.employees.push(newEmployee);
+        saveStateToStorage();
+        renderEmployees();
+        renderDashboardStats();
+        
+        toggleModal('employeeModal', false);
+        this.reset();
+        showToast(`${fullname} a rejoint le staff !`);
+    });
+
+    // Project Form Submission
+    document.getElementById("projectForm").addEventListener("submit", function(e) {
+        e.preventDefault();
+        const title = document.getElementById("projTitle").value.trim();
+        const desc = document.getElementById("projDesc").value.trim();
+        const leader = document.getElementById("projLeader").value.trim();
+        const statusVal = document.getElementById("projStatus").value;
+        const priority = document.getElementById("projPriority").value;
+
+        const newProject = {
+            id: Date.now(),
+            title,
+            desc,
+            leader,
+            status: statusVal,
+            priority
+        };
+
+        state.projects.push(newProject);
+        saveStateToStorage();
+        renderProjects();
+        renderDashboardStats();
+
+        toggleModal('projectModal', false);
+        this.reset();
+        showToast(`Projet "${title}" initialisé !`);
+    });
+
+    // Support Form Submission (Accessible to everyone)
+    document.getElementById("supportForm").addEventListener("submit", function(e) {
+        e.preventDefault();
+        const name = document.getElementById("ticketName").value.trim();
+        const priority = document.getElementById("ticketPriority").value;
+        const message = document.getElementById("ticketMessage").value.trim();
+
+        const newTicket = {
+            id: Date.now(),
+            name,
+            message,
+            priority,
+            status: "Ouvert"
+        };
+
+        state.tickets.push(newTicket);
+        saveStateToStorage();
+        renderTickets();
+
+        this.reset();
+        showToast("Ticket ouvert, l'équipe d'infrastructure va analyser la demande.");
+    });
+
+    // Search and filters for Students
+    document.getElementById("studentSearch").addEventListener("input", renderStudents);
+    document.getElementById("studentStatusFilter").addEventListener("change", renderStudents);
+}
+
+// Handle trigger to prompt admin before login modal is bypassable
+function promptAdminLogin() {
+    if (state.isAdmin) {
+        showCustomConfirm(
+            "Fermer la session ?", 
+            "Êtes-vous sûr de vouloir vous déconnecter du mode administrateur ?", 
+            {
+                type: 'warning',
+                confirmText: "Me déconnecter",
+                onConfirm: () => {
+                    handleAdminToggle();
+                }
+            }
+        );
+    } else {
+        openAdminLoginModal();
+    }
+}
+
+// Special wrapper to submit Accounting Ledger only when Admin is verified
+function submitAccountingForm() {
+    requireAdmin(() => {
+        const form = document.getElementById("accountingForm");
+        const desc = document.getElementById("accDesc").value.trim();
+        const type = document.getElementById("accType").value;
+        const amountVal = document.getElementById("accAmount").value;
+        const date = document.getElementById("accDate").value;
+
+        if(!desc || !amountVal || !date) {
+            showToast("Veuillez remplir tous les champs de l'écriture comptable.", "error");
+            return;
+        }
+
+        const amount = parseFloat(amountVal);
+        const newTx = {
+            id: Date.now(),
+            desc,
+            type,
+            amount,
+            date
+        };
+
+        state.transactions.push(newTx);
+        saveStateToStorage();
+        renderAccounting();
+        renderDashboardStats();
+
+        form.reset();
+        showToast("Écriture comptable ajoutée.");
+    });
+}
+
+function renderAll() {
+    renderDashboardStats();
+    renderAnalyticsChart();
+    renderStudents();
+    renderCourses();
+    renderEmployees();
+    renderProjects();
+    renderAccounting();
+    renderTickets();
+    populateStudentCoursesDropdown();
+}
+
+// 1. Dashboard Stats Calculation
+function renderDashboardStats() {
+    // Basic Counts
+    document.getElementById("stat-students-count").textContent = state.students.length;
+    document.getElementById("stat-employees-count").textContent = state.employees.length;
+    document.getElementById("stat-projects-count").textContent = state.projects.filter(p => p.status === 'inprogress').length;
+
+    // Financial balance calculation
+    let income = 0;
+    let expense = 0;
+    state.transactions.forEach(t => {
+        if (t.type === 'Entrée') income += t.amount;
+        else expense += t.amount;
+    });
+    
+    const balance = income - expense;
+    const balanceEl = document.getElementById("stat-balance");
+    balanceEl.textContent = `$${balance.toLocaleString()}`;
+    
+    if (balance < 0) {
+        balanceEl.className = "text-3xl font-extrabold text-rose-600";
+    } else {
+        balanceEl.className = "text-3xl font-extrabold text-slate-900";
+    }
+
+    document.getElementById("stat-transactions-count").textContent = `${state.transactions.length} écritures validées`;
+}
+
+// 2. Beautiful Charts Generation using Chart.js
+function renderAnalyticsChart() {
+    const ctx = document.getElementById('analyticsChart');
+    if (!ctx) return;
+
+    if (analyticsChartInstance) {
+        analyticsChartInstance.destroy();
+    }
+
+    // Prepare mock distribution based on transactions for visual fidelity
+    const monthlyIncome = [2000, 3100, 4800, 4500, 5200, 6800];
+    const monthlyStudents = [10, 15, 22, 28, 35, state.students.length];
+
+    analyticsChartInstance = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: ['Janv', 'Févr', 'Mars', 'Avril', 'Mai', 'Juin'],
+            datasets: [
+                {
+                    label: 'Revenus Cumulés ($)',
+                    data: monthlyIncome,
+                    borderColor: '#0ea5e9',
+                    backgroundColor: 'rgba(14, 165, 233, 0.1)',
+                    borderWidth: 3,
+                    fill: true,
+                    tension: 0.4
+                },
+                {
+                    label: 'Étudiants Inscrits',
+                    data: monthlyStudents,
+                    borderColor: '#10b981',
+                    backgroundColor: 'transparent',
+                    borderWidth: 2,
+                    borderDash: [5, 5],
+                    tension: 0.2,
+                    yAxisID: 'y1'
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'top',
+                    labels: {
+                        font: { family: 'Inter', size: 11 }
+                    }
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    grid: { color: '#f1f5f9' },
+                    ticks: { font: { family: 'Inter', size: 10 } }
+                },
+                y1: {
+                    type: 'linear',
+                    display: true,
+                    position: 'right',
+                    grid: { drawOnChartArea: false },
+                    ticks: { font: { family: 'Inter', size: 10 } }
+                },
+                x: {
+                    grid: { display: false },
+                    ticks: { font: { family: 'Inter', size: 10 } }
+                }
+            }
+        }
+    });
+}
+
+function renderStudents() {
+    const tableBody = document.getElementById("studentTableBody");
+    const emptyState = document.getElementById("students-empty-state");
+    const searchQuery = document.getElementById("studentSearch").value.toLowerCase();
+    const filterStatus = document.getElementById("studentStatusFilter").value;
+
+    const filtered = state.students.filter(student => {
+        const matchesSearch = student.fullname.toLowerCase().includes(searchQuery) ||
+                             student.email.toLowerCase().includes(searchQuery) ||
+                             student.formation.toLowerCase().includes(searchQuery);
+        
+        const matchesFilter = filterStatus === 'all' || student.payment === filterStatus;
+        return matchesSearch && matchesFilter;
+    });
+
+    tableBody.innerHTML = "";
+
+    if (filtered.length === 0) {
+        emptyState.classList.remove('hidden');
+    } else {
+        emptyState.classList.add('hidden');
+        filtered.forEach(student => {
+            const row = document.createElement("tr");
+            row.className = "hover:bg-slate-50/80 transition-colors";
+            
+            const badgeColor = student.payment === "Payé" 
+                ? "bg-emerald-50 text-emerald-700 border-emerald-200" 
+                : "bg-rose-50 text-rose-700 border-rose-200";
+
+            row.innerHTML = `
+                <td class="px-6 py-4 font-semibold text-slate-900">${student.fullname}</td>
+                <td class="px-6 py-4 text-slate-500">${student.email}</td>
+                <td class="px-6 py-4">
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-800">
+                        ${student.formation}
+                    </span>
+                </td>
+                <td class="px-6 py-4 text-slate-500">${student.phone}</td>
+                <td class="px-6 py-4">
+                    <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold border ${badgeColor}">
+                        ${student.payment}
+                    </span>
+                </td>
+                <td class="px-6 py-4 text-right space-x-1">
+                    <button onclick="requireAdmin(() => togglePaymentStatus(${student.id}))" class="text-brand-600 hover:text-brand-900 p-1.5 rounded-md hover:bg-slate-100 transition-colors relative" title="Changer statut de paiement">
+                        <i class="fa-solid fa-arrows-rotate"></i>
+                        ${!state.isAdmin ? '<i class="fa-solid fa-lock text-[8px] absolute top-0 right-0 text-amber-500"></i>' : ''}
+                    </button>
+                    <button onclick="requireAdmin(() => deleteStudent(${student.id}))" class="text-rose-600 hover:text-rose-900 p-1.5 rounded-md hover:bg-slate-100 transition-colors relative" title="Supprimer">
+                        <i class="fa-solid fa-trash"></i>
+                        ${!state.isAdmin ? '<i class="fa-solid fa-lock text-[8px] absolute top-0 right-0 text-amber-500"></i>' : ''}
+                    </button>
+                </td>
+            `;
+            tableBody.appendChild(row);
+        });
+    }
+}
+
+function renderCourses() {
+    const grid = document.getElementById("coursesGrid");
+    if (!grid) return;
+    grid.innerHTML = "";
+
+    state.courses.forEach(course => {
+        const catColors = {
+            'Technique': 'bg-blue-50 text-blue-700 border-blue-100',
+            'Design': 'bg-pink-50 text-pink-700 border-pink-100',
+            'Sécurité': 'bg-rose-50 text-rose-700 border-rose-100',
+            'Recherche': 'bg-emerald-50 text-emerald-700 border-emerald-100'
+        };
+
+        const badgeClass = catColors[course.category] || 'bg-slate-50 text-slate-700 border-slate-100';
+        
+        // Count student enrollment dynamically
+        const enrolledCount = state.students.filter(s => s.formation === course.title).length;
+
+        const card = document.createElement("div");
+        card.className = "bg-white p-6 rounded-2xl border border-slate-100 shadow-sm flex flex-col justify-between space-y-4 hover:shadow-md transition-shadow relative group";
+        
+        card.innerHTML = `
+            <div class="space-y-2">
+                <div class="flex items-center justify-between">
+                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold border uppercase tracking-wider ${badgeClass}">
+                        ${course.category}
+                    </span>
+                    <span class="text-xs text-slate-400 font-bold">${course.duration}</span>
+                </div>
+                <h4 class="font-extrabold text-slate-900 group-hover:text-brand-600 transition-colors text-base leading-snug">${course.title}</h4>
+                <p class="text-xs text-slate-500 flex items-center gap-1.5 pt-1">
+                    <i class="fa-solid fa-chalkboard-user"></i> Resp: <span class="font-semibold text-slate-700">${course.teacher}</span>
+                </p>
+            </div>
+            
+            <div class="pt-3 border-t border-slate-50 flex items-center justify-between text-xs">
+                <div>
+                    <span class="text-[10px] text-slate-400 font-bold block">Frais</span>
+                    <span class="font-black text-brand-600 text-sm">$${course.cost} USD</span>
+                </div>
+                <div class="text-right">
+                    <span class="text-[10px] text-slate-400 font-bold block">Inscrits</span>
+                    <span class="font-semibold text-slate-700">${enrolledCount} étudiant(s)</span>
+                </div>
+            </div>
+
+            <div class="pt-2 flex justify-end">
+                <button onclick="requireAdmin(() => deleteCourse(${course.id}))" class="text-[10px] font-bold text-rose-500 hover:text-rose-700 hover:underline flex items-center gap-1">
+                    <span>Supprimer le cours</span>
+                    ${!state.isAdmin ? '<i class="fa-solid fa-lock text-[9px] text-amber-500"></i>' : ''}
+                </button>
+            </div>
+        `;
+        grid.appendChild(card);
+    });
+}
+
+function deleteCourse(courseId) {
+    const course = state.courses.find(c => c.id === courseId);
+    if (!course) return;
+
+    showCustomConfirm(
+        "Supprimer la formation ?", 
+        `Voulez-vous vraiment retirer la formation "${course.title}" ? Les étudiants inscrits ne seront pas supprimés mais conserveront ce libellé.`, 
+        {
+            type: 'danger',
+            confirmText: "Supprimer",
+            onConfirm: () => {
+                state.courses = state.courses.filter(c => c.id !== courseId);
+                saveStateToStorage();
+                renderCourses();
+                populateStudentCoursesDropdown();
+                showToast("Formation retirée avec succès.");
+            }
+        }
+    );
+}
+
+function populateStudentCoursesDropdown() {
+    const select = document.getElementById("formation");
+    if (!select) return;
+    select.innerHTML = "";
+
+    state.courses.forEach(course => {
+        const option = document.createElement("option");
+        option.value = course.title;
+        option.textContent = `${course.title} (${course.duration} - $${course.cost})`;
+        select.appendChild(option);
+    });
+}
+
+function togglePaymentStatus(studentId) {
+    const student = state.students.find(s => s.id === studentId);
+    if (student) {
+        student.payment = student.payment === "Payé" ? "Non payé" : "Payé";
+        saveStateToStorage();
+        renderStudents();
+        renderDashboardStats();
+        showToast(`Statut mis à jour pour ${student.fullname}`);
+    }
+}
+
+function deleteStudent(studentId) {
+    const student = state.students.find(s => s.id === studentId);
+    if (!student) return;
+    
+    showCustomConfirm(
+        "Supprimer l'étudiant ?", 
+        `Êtes-vous certain de vouloir retirer ${student.fullname} de la base de données ?`, 
+        {
+            type: 'danger',
+            confirmText: "Supprimer",
+            onConfirm: () => {
+                state.students = state.students.filter(s => s.id !== studentId);
+                saveStateToStorage();
+                renderStudents();
+                renderDashboardStats();
+                showToast("Étudiant retiré de la base de données.", "info");
+            }
+        }
+    );
+}
+
+function renderEmployees() {
+    const grid = document.getElementById("employeesGrid");
+    grid.innerHTML = "";
+
+    state.employees.forEach(emp => {
+        const deptColors = {
+            'Formation': 'bg-violet-50 text-violet-700 border-violet-100',
+            'R&D Lab': 'bg-amber-50 text-amber-700 border-amber-100',
+            'Administration': 'bg-sky-50 text-sky-700 border-sky-100',
+            'Technique': 'bg-emerald-50 text-emerald-700 border-emerald-100'
+        };
+
+        const badgeClass = deptColors[emp.dept] || 'bg-slate-50 text-slate-700 border-slate-100';
+
+        const card = document.createElement("div");
+        card.className = "bg-white p-6 rounded-2xl border border-slate-100 shadow-sm flex flex-col justify-between space-y-4 hover:shadow-md transition-shadow relative group";
+        
+        card.innerHTML = `
+            <div class="flex items-start justify-between">
+                <div class="flex items-center gap-3">
+                    <img class="h-11 w-11 rounded-full object-cover border-2 border-slate-100" src="https://placehold.co/150x150/f1f5f9/475569?text=${emp.fullname.substring(0, 2)}" alt="Collaborator">
+                    <div>
+                        <h4 class="font-bold text-slate-900 group-hover:text-brand-600 transition-colors">${emp.fullname}</h4>
+                        <span class="text-xs text-slate-400 font-medium">${emp.role}</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div>
+                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-bold border uppercase tracking-wider ${badgeClass}">
+                    ${emp.dept}
+                </span>
+                <p class="text-xs text-slate-500 mt-2 flex items-center gap-1.5">
+                    <i class="fa-regular fa-envelope"></i> ${emp.email}
+                </p>
+            </div>
+
+            <div class="pt-3 border-t border-slate-50 flex justify-end">
+                <button onclick="requireAdmin(() => deleteEmployee(${emp.id}))" class="text-xs font-bold text-rose-500 hover:text-rose-700 hover:underline flex items-center gap-1">
+                    <span>Désactiver le compte</span>
+                    ${!state.isAdmin ? '<i class="fa-solid fa-lock text-[9px] text-amber-500"></i>' : ''}
+                </button>
+            </div>
+        `;
+        grid.appendChild(card);
+    });
+}
+
+function deleteEmployee(empId) {
+    const emp = state.employees.find(e => e.id === empId);
+    if (!emp) return;
+    
+    showCustomConfirm(
+        "Retirer le collaborateur ?", 
+        `Confirmez-vous le retrait de ${emp.fullname} de la liste des effectifs ?`, 
+        {
+            type: 'danger',
+            confirmText: "Retirer",
+            onConfirm: () => {
+                state.employees = state.employees.filter(e => e.id !== empId);
+                saveStateToStorage();
+                renderEmployees();
+                renderDashboardStats();
+                showToast(`Le collaborateur ${emp.fullname} a été retiré.`, "info");
+            }
+        }
+    );
+}
+
+function renderProjects() {
+    const todoList = document.getElementById("projects-todo-list");
+    const inprogressList = document.getElementById("projects-inprogress-list");
+    const completedList = document.getElementById("projects-completed-list");
+
+    // Clear columns
+    todoList.innerHTML = "";
+    inprogressList.innerHTML = "";
+    completedList.innerHTML = "";
+
+    let counts = { todo: 0, inprogress: 0, completed: 0 };
+
+    state.projects.forEach(proj => {
+        counts[proj.status]++;
+
+        const prioColors = {
+            'Urgent': 'bg-rose-100 text-rose-700',
+            'Important': 'bg-amber-100 text-amber-700',
+            'Normal': 'bg-slate-100 text-slate-700'
+        };
+
+        const prioClass = prioColors[proj.priority] || 'bg-slate-100 text-slate-700';
+
+        const card = document.createElement("div");
+        card.className = "bg-white p-5 rounded-xl border border-slate-100 shadow-sm space-y-3 hover:shadow-md transition-shadow relative";
+        
+        // Render project controls depending on status
+        let actionButtons = "";
+        if (proj.status === 'todo') {
+            actionButtons = `<button onclick="requireAdmin(() => updateProjectStatus(${proj.id}, 'inprogress'))" class="bg-brand-50 hover:bg-brand-100 text-brand-600 font-bold text-[10px] px-3 py-1 rounded-md transition-all flex items-center gap-1"><span>Commencer</span> <i class="fa-solid fa-arrow-right"></i></button>`;
+        } else if (proj.status === 'inprogress') {
+            actionButtons = `<button onclick="requireAdmin(() => updateProjectStatus(${proj.id}, 'completed'))" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-bold text-[10px] px-3 py-1 rounded-md transition-all flex items-center gap-1"><span>Terminer</span> <i class="fa-solid fa-check"></i></button>`;
+        } else {
+            actionButtons = `<span class="text-[10px] text-emerald-600 font-bold flex items-center gap-1"><i class="fa-solid fa-check-double"></i> Finalisé</span>`;
+        }
+
+        card.innerHTML = `
+            <div class="flex items-start justify-between gap-2">
+                <h4 class="font-bold text-slate-900 text-sm leading-tight">${proj.title}</h4>
+                <span class="text-[9px] font-extrabold px-2 py-0.5 rounded uppercase tracking-wider ${prioClass}">
+                    ${proj.priority}
+                </span>
+            </div>
+            <p class="text-xs text-slate-500 leading-relaxed">${proj.desc}</p>
+            
+            <div class="flex items-center justify-between pt-2 border-t border-slate-50">
+                <div class="flex items-center gap-1.5">
+                    <div class="h-6 w-6 rounded-full bg-slate-100 flex items-center justify-center text-[9px] font-bold text-slate-600">
+                        ${proj.leader.substring(0, 2).toUpperCase()}
+                    </div>
+                    <span class="text-[10px] text-slate-400 font-semibold">${proj.leader}</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    ${actionButtons}
+                    <button onclick="requireAdmin(() => deleteProject(${proj.id}))" class="text-slate-300 hover:text-rose-600 p-1 relative" title="Supprimer">
+                        <i class="fa-regular fa-trash-can text-xs"></i>
+                        ${!state.isAdmin ? '<i class="fa-solid fa-lock text-[7px] absolute top-0 right-0 text-amber-500"></i>' : ''}
+                    </button>
+                </div>
+            </div>
+        `;
+
+        if (proj.status === 'todo') todoList.appendChild(card);
+        else if (proj.status === 'inprogress') inprogressList.appendChild(card);
+        else if (proj.status === 'completed') completedList.appendChild(card);
+    });
+
+    // Update Kanban Counters
+    document.getElementById("count-todo").textContent = counts.todo;
+    document.getElementById("count-inprogress").textContent = counts.inprogress;
+    document.getElementById("count-completed").textContent = counts.completed;
+}
+
+function updateProjectStatus(projId, newStatus) {
+    const proj = state.projects.find(p => p.id === projId);
+    if (proj) {
+        proj.status = newStatus;
+        saveStateToStorage();
+        renderProjects();
+        renderDashboardStats();
+        showToast(`Projet "${proj.title}" mis à jour.`);
+    }
+}
+
+function deleteProject(projId) {
+    const proj = state.projects.find(p => p.id === projId);
+    if (!proj) return;
+    
+    showCustomConfirm(
+        "Supprimer le projet ?", 
+        `Êtes-vous certain de vouloir archiver et supprimer définitivement le projet "${proj.title}" ?`, 
+        {
+            type: 'danger',
+            confirmText: "Archiver & Supprimer",
+            onConfirm: () => {
+                state.projects = state.projects.filter(p => p.id !== projId);
+                saveStateToStorage();
+                renderProjects();
+                renderDashboardStats();
+                showToast("Projet supprimé de l'incubateur.", "info");
+            }
+        }
+    );
+}
+
+function renderAccounting() {
+    const txBody = document.getElementById("transactionsTableBody");
+    txBody.innerHTML = "";
+
+    // Sort transactions chronologically inverse
+    const sorted = [...state.transactions].sort((a, b) => new Date(b.date) - new Date(a.date));
+
+    let totalIncome = 0;
+    let totalExpense = 0;
+
+    sorted.forEach(tx => {
+        if (tx.type === 'Entrée') totalIncome += tx.amount;
+        else totalExpense += tx.amount;
+
+        const row = document.createElement("tr");
+        row.className = "hover:bg-slate-50/50 transition-colors";
+
+        const badgeColor = tx.type === 'Entrée' 
+            ? 'bg-emerald-50 text-emerald-700' 
+            : 'bg-rose-50 text-rose-700';
+
+        row.innerHTML = `
+            <td class="px-4 py-3 font-semibold text-slate-800 text-xs">${tx.desc}</td>
+            <td class="px-4 py-3">
+                <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase ${badgeColor}">
+                    ${tx.type}
+                </span>
+            </td>
+            <td class="px-4 py-3 font-bold text-xs ${tx.type === 'Entrée' ? 'text-emerald-600' : 'text-rose-600'}">
+                ${tx.type === 'Entrée' ? '+' : '-'}$${tx.amount.toLocaleString()}
+            </td>
+            <td class="px-4 py-3 text-slate-400 text-xs">${tx.date}</td>
+            <td class="px-4 py-3 text-right">
+                <button onclick="requireAdmin(() => deleteTransaction(${tx.id}))" class="text-slate-300 hover:text-rose-600 relative p-1">
+                    <i class="fa-regular fa-trash-can"></i>
+                    ${!state.isAdmin ? '<i class="fa-solid fa-lock text-[7px] absolute top-0 right-0 text-amber-500"></i>' : ''}
+                </button>
+            </td>
+        `;
+        txBody.appendChild(row);
+    });
+
+    document.getElementById("total-income-value").textContent = `$${totalIncome.toLocaleString()}`;
+    document.getElementById("total-expense-value").textContent = `$${totalExpense.toLocaleString()}`;
+    document.getElementById("net-balance-value").textContent = `$${(totalIncome - totalExpense).toLocaleString()}`;
+}
+
+function deleteTransaction(txId) {
+    showCustomConfirm(
+        "Effacer l'écriture ?", 
+        "Désirez-vous réellement détruire cette ligne comptable ? Cette opération modifiera vos soldes.", 
+        {
+            type: 'danger',
+            confirmText: "Effacer la ligne",
+            onConfirm: () => {
+                state.transactions = state.transactions.filter(t => t.id !== txId);
+                saveStateToStorage();
+                renderAccounting();
+                renderDashboardStats();
+                showToast("Ligne comptable effacée.");
+            }
+        }
+    );
+}
+
+function renderTickets() {
+    const tableBody = document.getElementById("ticketsTableBody");
+    tableBody.innerHTML = "";
+
+    state.tickets.forEach(ticket => {
+        const row = document.createElement("tr");
+        row.className = "hover:bg-slate-50/50 transition-colors";
+
+        const prioClasses = {
+            'Haute': 'bg-rose-50 text-rose-700 border-rose-100',
+            'Moyenne': 'bg-amber-50 text-amber-700 border-amber-100',
+            'Basse': 'bg-slate-100 text-slate-700 border-slate-200'
+        };
+
+        const statusClasses = {
+            'Ouvert': 'bg-blue-100 text-blue-800',
+            'Résolu': 'bg-emerald-100 text-emerald-800'
+        };
+
+        row.innerHTML = `
+            <td class="px-4 py-3 font-semibold text-slate-800">${ticket.name}</td>
+            <td class="px-4 py-3 text-slate-600 leading-relaxed max-w-xs truncate" title="${ticket.message}">${ticket.message}</td>
+            <td class="px-4 py-3">
+                <span class="inline-flex px-2 py-0.5 rounded-full text-xs font-bold border ${prioClasses[ticket.priority] || ''}">
+                    ${ticket.priority}
+                </span>
+            </td>
+            <td class="px-4 py-3">
+                <span class="px-2.5 py-0.5 rounded text-xs font-semibold ${statusClasses[ticket.status] || ''}">
+                    ${ticket.status}
+                </span>
+            </td>
+            <td class="px-4 py-3 text-right space-x-2">
+                ${ticket.status === 'Ouvert' ? `
+                    <button onclick="requireAdmin(() => resolveTicket(${ticket.id}))" class="text-emerald-600 hover:text-emerald-800 text-xs font-bold flex items-center gap-1 ml-auto" title="Résoudre">
+                        <i class="fa-solid fa-check-double"></i> Clôturer
+                        ${!state.isAdmin ? '<i class="fa-solid fa-lock text-[8px] text-amber-500"></i>' : ''}
+                    </button>
+                ` : `<span class="text-xs text-slate-400">Aucune action</span>`}
+                <button onclick="requireAdmin(() => deleteTicket(${ticket.id}))" class="text-slate-300 hover:text-rose-500 relative p-1">
+                    <i class="fa-regular fa-trash-can"></i>
+                    ${!state.isAdmin ? '<i class="fa-solid fa-lock text-[7px] absolute top-0 right-0 text-amber-500"></i>' : ''}
+                </button>
+            </td>
+        `;
+        tableBody.appendChild(row);
+    });
+}
+
+function resolveTicket(ticketId) {
+    const ticket = state.tickets.find(t => t.id === ticketId);
+    if (ticket) {
+        ticket.status = "Résolu";
+        saveStateToStorage();
+        renderTickets();
+        showToast("Ticket d'assistance résolu et notifié !");
+    }
+}
+
+function deleteTicket(ticketId) {
+    showCustomConfirm(
+        "Purger le ticket ?", 
+        "Êtes-vous sûr de vouloir purger ce ticket technique de la liste ?", 
+        {
+            type: 'danger',
+            confirmText: "Purger",
+            onConfirm: () => {
+                state.tickets = state.tickets.filter(t => t.id !== ticketId);
+                saveStateToStorage();
+                renderTickets();
+                showToast("Ticket purgé.", "info");
+            }
+        }
+    );
+}
+
+// Replaced native confirm() with custom modal confirmation
+function factoryResetConfirm() {
+    showCustomConfirm(
+        "Réinitialisation d'usine", 
+        "Voulez-vous vraiment réinitialiser toutes les données ? Cette action effacera définitivement votre base de stockage locale.", 
+        {
+            type: 'danger',
+            confirmText: "Réinitialiser",
+            onConfirm: () => {
+                factoryReset();
+            }
+        }
+    );
+}
+
+function factoryReset() {
+    localStorage.clear();
+    state = {
+        students: defaultStudents,
+        courses: defaultCourses,
+        employees: defaultEmployees,
+        projects: defaultProjects,
+        transactions: defaultTransactions,
+        tickets: defaultTickets,
+        hubName: 'CK-STARLAB',
+        isAdmin: true // Keep admin logged in during resetting
+    };
+    saveStateToStorage();
+    initUI();
+    renderAll();
+    updateAdminUI();
+    showToast("Réinitialisation d'usine effectuée avec succès !");
+}
+
+function injectDemoData() {
+    const demoStudents = [
+        ...defaultStudents,
+        { id: 101, fullname: "Félix Tshisekedi", email: "felix@presidence.cd", formation: "Gouvernance Digitale", phone: "+243 810000000", payment: "Payé" },
+        { id: 102, fullname: "Anny Kasanji", email: "anny.k@yahoo.fr", formation: "Développement Web", phone: "+243 998877665", payment: "Non payé" },
+        { id: 103, fullname: "Caleb Mwamba", email: "caleb@starlab.org", formation: "Cybersécurité", phone: "+243 909090909", payment: "Payé" }
+    ];
+    
+    state.students = demoStudents;
+    
+    // Append some mock projects
+    state.projects.push({
+        id: Date.now() + 10,
+        title: "Drone agricole intelligent",
+        desc: "Capteurs multispectraux pour monitorer la santé des feuilles de manioc.",
+        leader: "Dr. Charles Kabeya",
+        status: "inprogress",
+        priority: "Important"
+    });
+
+    state.projects.push({
+        id: Date.now() + 11,
+        title: "Kongo-Pay Blockchain Gateway",
+        desc: "API d'acceptation de cryptomonnaies stables (USDT/USDC) pour le e-commerce local.",
+        leader: "Marc Tshilombo",
+        status: "todo",
+        priority: "Normal"
+    });
+
+    // Append a mock course
+    state.courses.push({
+        id: Date.now() + 12,
+        title: "Gouvernance Digitale",
+        duration: "12 mois",
+        cost: 1500,
+        teacher: "Dr. Charles Kabeya",
+        category: "Recherche"
+    });
+
+    saveStateToStorage();
+    renderAll();
+    showToast("Données de simulation R&D injectées !");
+}
+
+function saveSettings() {
+    const nameInputVal = document.getElementById("hub-name-input").value.trim();
+    if(nameInputVal) {
+        state.hubName = nameInputVal;
+        saveStateToStorage();
+        initUI();
+        showToast("Paramètres généraux mis à jour.");
+    }
+}
+</script>
+
+</body>
+</html>
